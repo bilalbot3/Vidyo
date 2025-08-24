@@ -17,7 +17,7 @@
         <label class="block font-medium mb-1">رابط الفيديو:</label>
         <input type="text" id="videoUrl" 
                class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-indigo-400" 
-               placeholder="مثال: https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+               placeholder="مثال: https://youtu.be/XXXXXXXX أو https://www.youtube.com/watch?v=XXXXXXXX">
       </div>
 
       <!-- وقت البداية -->
@@ -70,8 +70,23 @@
     }
 
     function playVideo() {
-      const url = document.getElementById('videoUrl').value;
-      const videoId = new URL(url).searchParams.get("v");
+      const url = document.getElementById('videoUrl').value.trim();
+      let videoId = null;
+
+      try {
+        const parsedUrl = new URL(url);
+
+        if (parsedUrl.hostname.includes("youtu.be")) {
+          // رابط قصير مثل youtu.be/XXXX
+          videoId = parsedUrl.pathname.slice(1);
+        } else {
+          // رابط عادي youtube.com/watch?v=XXXX
+          videoId = parsedUrl.searchParams.get("v");
+        }
+      } catch (e) {
+        alert("⚠️ الرجاء إدخال رابط صحيح لفيديو يوتيوب");
+        return;
+      }
 
       const minutes = parseInt(document.getElementById('minutes').value) || 0;
       const seconds = parseInt(document.getElementById('seconds').value) || 0;
